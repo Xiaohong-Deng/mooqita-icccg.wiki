@@ -10,11 +10,11 @@ By default, no index method means render `index.html.erb`. `authenticate_user!` 
 
 ### view/game_waiting_room/index.html.erb
 
-In this file, there is just one piece of javascript code. Its duty is to call the subscription function to let the user to subscribe **GameWaitingRoomChannel**. The subscription function is in a javascript/coffeescript file inside asset pipeline folders. This cause the js file to be loaded on every page. So if we directly subscribe there, we are letting authenticated users subscribe to **GameWaitingRoomChannel** on every page in the app. The action of subscribing is calling `App.cable.subscriptions.create` which create a subscription instance. Encapsulating this function call in another function and call that function on a specific page makes the channel private to the page.
+In this file, there is just one piece of javascript code. Its duty is to call the subscription function to let the user to subscribe to **GameWaitingRoomChannel**. The subscription function is in a javascript/coffeescript file inside asset pipeline folders. This cause the js file to be loaded on every page. So if we directly subscribe there, we are letting authenticated users subscribe to **GameWaitingRoomChannel** on every page in the app. The action of subscribing is calling `App.cable.subscriptions.create` which create a subscription instance. Encapsulating this function call in another function and call that function on a specific page makes the channel private to the page.
 
 ### channels/game_waiting_room_channel.rb
 
-When a user subscribed, it triggers `GameWaitingRoomChannel#subscrbed`
+When a user subscribes, it triggers `GameWaitingRoomChannel#subscribed`
 
 ```ruby
 
@@ -57,7 +57,7 @@ We add current_user to `GameWaitingRoom`. Note in Jacob's design we only have on
 ### jobs/concerns/templatable.rb
 
 It provides methods that return a hash containing two key-val pairs. One is a html snippet and the other is the html tag into which the snippet is about to be inserted. Depending on the path you will notice that `views/game_waiting_room/_waiting.html.erb`
- and `view/game_waiting_room/_starting` will be rendered and put in the hash.
+ and `view/game_waiting_room/_starting.html.erb` will be rendered and put in the hash.
 
 Now the data is ready to be broadcasted through the channel. Let's see how the client-side js code will handle the data coming through.
 
@@ -76,7 +76,7 @@ window.startGameWaitingRoomCable = ->
       target.html(data['template'])
 
 ```
-It simply replace the text inside the targeted html tag with the data we rendered in `Templatable`
+It simply replaces the text inside the target html tag with the data we rendered in `Templatable`
 
 The control flow ends here. Or does it?
 
@@ -84,7 +84,7 @@ The control flow ends here. Or does it?
 
 ### models/game_waiting_room.rb
 
-In `GameWaitingRoomChannel` we see some class method calls on `GameWaitingRoom`. It's a non-persistent model with a redis queue to serve as the room. It defines a lot of instance methods and delegate the class method calls with the same name to a instance inside the class. It's very convoluted approach. Rails provided helper `delegate` is implemented in a way that by default you can only delegate instance methods to instance methods. Check out the source code [delegation.rb](https://github.com/rails/rails/blob/master/activesupport/lib/active_support/core_ext/module/delegation.rb). In order to delegate class methods to class methods, Jacob opened singleton class inside the class definition.
+In `GameWaitingRoomChannel` we see some class method calls on `GameWaitingRoom`. It's a non-persistent model with a redis queue to serve as the room. It defines a lot of instance methods and delegate the class method calls with the same name to a instance inside the class. It's a very convoluted approach. Rails provided helper `delegate` is implemented in a way that by default you can only delegate instance methods to instance methods. Check out the source code [delegation.rb](https://github.com/rails/rails/blob/master/activesupport/lib/active_support/core_ext/module/delegation.rb). In order to delegate class methods to class methods, Jacob opened singleton class inside the class definition.
 
 ### views/game_waiting_room/_starting.html.erb
 
