@@ -2,7 +2,7 @@ Jacob is the one who contributed the very first ActionCable involved feature to 
 
 ## The Control Flow for game-waiting-room
 
-The control flow is initiated by clikcing the button **Play Game**, sending a http request. Next I will explain each component the control is passed through along the way, until it hits the very first page in the gaming cycle.
+The control flow is initiated by clicking the button **Play Game**, sending a http request. Next I will explain each component the control is passed through along the way, until it hits the very first page in the gaming cycle.
 
 ### game_waiting_room_controller.rb
 
